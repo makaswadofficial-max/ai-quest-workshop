@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Quest Workshop</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080618;
+  --purple: #7c3aed; --purple2: #a78bfa; --purple3: #ede9fe;
+  --amber: #f59e0b; --amber2: #fcd34d;
+  --teal: #0d9488; --teal2: #5eead4;
+  --coral: #e11d48; --coral2: #fb7185;
+  --green: #15803d; --green2: #86efac;
+  --sky: #0369a1; --sky2: #7dd3fc;
+  --orange: #ea580c; --orange2: #fdba74;
+  --card: rgba(255,255,255,0.05);
+  --border: rgba(255,255,255,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:#fff;overflow-x:hidden;min-height:100vh;cursor:none;}
+
+/* CUSTOM CURSOR */
+#cursor{position:fixed;width:20px;height:20px;border-radius:50%;background:var(--purple2);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:difference;}
+#cursor-trail{position:fixed;width:8px;height:8px;border-radius:50%;background:var(--amber2);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.6;transition:left .1s,top .1s;}
+
+/* STARFIELD */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.sd{position:absolute;border-radius:50%;background:#fff;animation:tw var(--d,2s) ease-in-out infinite alternate;}
+@keyframes tw{from{opacity:.1;transform:scale(.7);}to{opacity:.85;transform:scale(1.2);}}
+
+/* PARTICLES */
+#parts{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.pt{position:absolute;border-radius:50%;animation:ptf var(--pd,10s) linear infinite;opacity:0;}
+@keyframes ptf{0%{opacity:0;transform:translateY(100vh) scale(0);}10%{opacity:.5;}90%{opacity:.5;}100%{opacity:0;transform:translateY(-100px) scale(1);}}
+
+/* LAYOUT */
+.app{position:relative;z-index:1;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,6,24,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 20px;}
+.nav-inner{max-width:1100px;margin:0 auto;height:60px;display:flex;align-items:center;gap:16px;}
+.nav-logo{font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:800;background:linear-gradient(135deg,#f59e0b,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;flex-shrink:0;}
+.nav-steps{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap;}
+.nav-step{padding:5px 12px;border-radius:30px;font-size:11px;font-weight:800;border:1.5px solid var(--border);color:rgba(255,255,255,.45);cursor:pointer;transition:all .25s;white-space:nowrap;}
+.nav-step:hover,.nav-step.active{background:var(--purple);border-color:var(--purple2);color:#fff;transform:scale(1.05);}
+.nav-pts{font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:800;color:var(--amber2);flex-shrink:0;}
+
+/* SECTIONS */
+.section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px 60px;position:relative;max-width:1000px;margin:0 auto;}
+
+/* HERO */
+.hero-planet{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a78bfa,#7c3aed,#1e1b4b);margin:0 auto 28px;position:relative;animation:pfloat 4s ease-in-out infinite;box-shadow:0 0 80px rgba(124,58,237,.5);}
+@keyframes pfloat{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-16px) rotate(3deg);}}
+.hero-planet::before{content:'';position:absolute;width:300px;height:44px;border-radius:50%;border:3px solid rgba(245,158,11,.4);top:50%;left:50%;transform:translate(-50%,-50%) rotateX(72deg);box-shadow:0 0 18px rgba(245,158,11,.3);}
+.hero-robot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;animation:rb 2.5s ease-in-out infinite;}
+@keyframes rb{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-54%) scale(1.06);}}
+.hero-title{font-family:'Baloo 2',sans-serif;font-size:clamp(2.4rem,7vw,4.5rem);font-weight:800;text-align:center;line-height:1;background:linear-gradient(135deg,#fcd34d,#fb7185,#a78bfa,#5eead4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:hsh 3s ease-in-out infinite alternate;margin-bottom:8px;}
+@keyframes hsh{from{filter:brightness(1);}to{filter:brightness(1.25);}}
+.hero-sub{text-align:center;font-size:1.1rem;color:var(--purple2);font-weight:700;margin-bottom:30px;}
+.hero-badges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:36px;}
+.hbadge{padding:6px 16px;border-radius:30px;font-size:12px;font-weight:800;border:1.5px solid;}
+.hb1{background:rgba(124,58,237,.25);border-color:var(--purple2);color:var(--purple2);}
+.hb2{background:rgba(245,158,11,.2);border-color:var(--amber2);color:var(--amber2);}
+.hb3{background:rgba(13,148,136,.2);border-color:var(--teal2);color:var(--teal2);}
+.start-btn{padding:16px 48px;border-radius:50px;font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;background:linear-gradient(135deg,#7c3aed,#a78bfa);border:none;color:#fff;cursor:pointer;animation:btnpulse 2s ease-in-out infinite;transition:transform .2s;}
+.start-btn:hover{transform:scale(1.06);}
+@keyframes btnpulse{0%,100%{box-shadow:0 0 20px rgba(124,58,237,.4);}50%{box-shadow:0 0 40px rgba(124,58,237,.8);}}
+
+/* SECTION HEADER */
+.sec-header{text-align:center;margin-bottom:36px;}
+.sec-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:30px;margin-bottom:10px;}
+.sec-title{font-family:'Baloo 2',sans-serif;font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;line-height:1.1;margin-bottom:8px;}
+.sec-desc{font-size:15px;color:rgba(255,255,255,.7);font-weight:600;line-height:1.6;max-width:580px;margin:0 auto;}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;transition:transform .2s,border-color .2s,background .2s;}
+.card:hover{transform:translateY(-4px);border-color:rgba(167,139,250,.4);background:rgba(255,255,255,.08);}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+
+/* ── ACTIVITY 1: AI or NOT? ── */
+#act1 .sec-tag{background:rgba(124,58,237,.25);border:1.5px solid var(--purple2);color:var(--purple2);}
+#act1 .sec-title{color:var(--purple2);}
+.aon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:700px;margin:0 auto 20px;}
+.aon-card{border-radius:16px;padding:18px;text-align:center;background:var(--card);border:2px solid var(--border);cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.aon-card:hover{transform:scale(1.04);}
+.aon-card.correct{background:rgba(21,128,61,.3);border-color:var(--green2);animation:correctPop .4s cubic-bezier(.34,1.56,.64,1);}
+.aon-card.wrong{background:rgba(225,29,72,.25);border-color:var(--coral2);animation:shake .4s ease;}
+.aon-card.revealed{pointer-events:none;}
+@keyframes correctPop{0%{transform:scale(1);}50%{transform:scale(1.1);}100%{transform:scale(1.04);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+.aon-icon{font-size:38px;margin-bottom:8px;}
+.aon-label{font-size:14px;font-weight:800;color:#fff;margin-bottom:4px;}
+.aon-hint{font-size:11px;color:rgba(255,255,255,.5);font-weight:600;}
+.aon-result{display:none;font-size:12px;font-weight:800;margin-top:6px;padding:4px 10px;border-radius:20px;}
+.aon-card.correct .aon-result,.aon-card.wrong .aon-result{display:inline-block;}
+.aon-card.correct .aon-result{background:var(--green2);color:#052e16;}
+.aon-card.wrong .aon-result{background:var(--coral2);color:#fff;}
+.aon-score{text-align:center;font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:800;color:var(--amber2);margin-bottom:10px;}
+.reset-btn{padding:10px 28px;border-radius:30px;font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:800;background:var(--purple);border:none;color:#fff;cursor:pointer;transition:transform .2s;}
+.reset-btn:hover{transform:scale(1.05);}
+
+/* ── ACTIVITY 2: PROMPT BUILDER ── */
+#act2 .sec-tag{background:rgba(13,148,136,.2);border:1.5px solid var(--teal2);color:var(--teal2);}
+#act2 .sec-title{color:var(--teal2);}
+.prompt-builder{width:100%;max-width:760px;margin:0 auto;}
+.pb-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px;}
+.pb-slot{border-radius:14px;padding:16px;border:2px dashed rgba(94,234,212,.3);background:rgba(13,148,136,.1);}
+.pb-slot-label{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal2);margin-bottom:8px;}
+.pb-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;}
+.pb-chip{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s;border:1.5px solid;}
+.pb-chip:hover{transform:scale(1.06);}
+.pb-chip.topic{background:rgba(124,58,237,.25);border-color:var(--purple2);color:var(--purple2);}
+.pb-chip.style{background:rgba(245,158,11,.2);border-color:var(--amber2);color:var(--amber2);}
+.pb-chip.audience{background:rgba(13,148,136,.25);border-color:var(--teal2);color:var(--teal2);}
+.pb-chip.length{background:rgba(234,88,12,.2);border-color:var(--orange2);color:var(--orange2);}
+.pb-chip.selected{opacity:.4;pointer-events:none;}
+.pb-chip.in-slot{opacity:1;pointer-events:all;cursor:pointer;}
+.pb-chip.in-slot:hover{opacity:.7;}
+.pb-output{background:rgba(255,255,255,.06);border:1.5px solid var(--teal2);border-radius:14px;padding:16px;margin-bottom:14px;min-height:80px;font-size:14px;font-weight:700;line-height:1.7;color:rgba(255,255,255,.9);}
+.pb-output em{color:var(--teal2);font-style:normal;}
+.pb-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.pb-try{padding:11px 28px;border-radius:30px;font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:800;background:linear-gradient(135deg,#0d9488,#5eead4);border:none;color:#042f2e;cursor:pointer;transition:transform .2s;}
+.pb-try:hover{transform:scale(1.05);}
+.pb-clear{padding:11px 22px;border-radius:30px;font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:800;background:rgba(255,255,255,.08);border:1.5px solid var(--border);color:rgba(255,255,255,.7);cursor:pointer;transition:transform .2s;}
+.pb-clear:hover{transform:scale(1.05);}
+.pb-bank{display:flex;flex-direction:column;gap:10px;}
+.pb-bank-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pb-bank-label{font-size:11px;font-weight:800;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;min-width:70px;}
+.ai-resp-box{background:rgba(13,148,136,.15);border:1.5px solid rgba(94,234,212,.3);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:13px;font-weight:600;line-height:1.7;color:rgba(255,255,255,.85);display:none;}
+.ai-resp-box.show{display:block;animation:fadeIn .5s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── ACTIVITY 3: QUIZ ── */
+#act3 .sec-tag{background:rgba(245,158,11,.2);border:1.5px solid var(--amber2);color:var(--amber2);}
+#act3 .sec-title{color:var(--amber2);}
+.quiz-wrap{width:100%;max-width:700px;margin:0 auto;}
+.quiz-progress{height:8px;background:rgba(255,255,255,.1);border-radius:20px;overflow:hidden;margin-bottom:20px;}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#fcd34d);border-radius:20px;transition:width .5s ease;}
+.quiz-q-num{font-size:12px;font-weight:800;color:var(--amber2);margin-bottom:10px;letter-spacing:1px;}
+.quiz-question{font-family:'Baloo 2',sans-serif;font-size:clamp(1.1rem,3vw,1.6rem);font-weight:800;color:#fff;margin-bottom:22px;line-height:1.3;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;}
+.quiz-opt{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid var(--border);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;text-align:left;}
+.quiz-opt:hover:not(.locked){background:rgba(167,139,250,.15);border-color:var(--purple2);color:var(--purple2);}
+.quiz-opt.correct{background:rgba(21,128,61,.3);border-color:var(--green2);color:var(--green2);}
+.quiz-opt.wrong{background:rgba(225,29,72,.2);border-color:var(--coral2);color:var(--coral2);}
+.quiz-opt.locked{pointer-events:none;}
+.quiz-exp{background:rgba(255,255,255,.06);border-radius:12px;padding:14px;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:14px;display:none;animation:fadeIn .4s ease;}
+.quiz-exp.show{display:block;}
+.quiz-next{padding:12px 32px;border-radius:30px;font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:800;background:linear-gradient(135deg,#f59e0b,#fcd34d);border:none;color:#1c0a00;cursor:pointer;transition:transform .2s;display:none;}
+.quiz-next.show{display:block;}
+.quiz-next:hover{transform:scale(1.05);}
+.quiz-done{text-align:center;display:none;}
+.quiz-done.show{display:block;animation:fadeIn .5s ease;}
+.quiz-score-big{font-family:'Baloo 2',sans-serif;font-size:5rem;font-weight:800;color:var(--amber2);}
+.quiz-msg{font-size:18px;font-weight:700;color:rgba(255,255,255,.8);margin:10px 0 20px;}
+
+/* ── ACTIVITY 4: AI SORT ── */
+#act4 .sec-tag{background:rgba(225,29,72,.2);border:1.5px solid var(--coral2);color:var(--coral2);}
+#act4 .sec-title{color:var(--coral2);}
+.sort-wrap{width:100%;max-width:720px;margin:0 auto;}
+.sort-cards-pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:60px;padding:14px;background:rgba(255,255,255,.04);border-radius:14px;border:1.5px dashed var(--border);margin-bottom:18px;}
+.sort-item{padding:10px 16px;border-radius:30px;font-size:13px;font-weight:800;cursor:grab;border:2px solid;transition:all .2s;user-select:none;animation:itemPop .3s cubic-bezier(.34,1.56,.64,1) backwards;}
+@keyframes itemPop{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.sort-item:hover{transform:scale(1.06);}
+.sort-item:active{cursor:grabbing;transform:scale(1.1);}
+.sort-item.placed{opacity:.4;pointer-events:none;}
+.sort-bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px;}
+.sort-bin{border-radius:16px;padding:14px;min-height:120px;border:2px dashed;transition:all .2s;}
+.sort-bin.good{background:rgba(21,128,61,.1);border-color:rgba(134,239,172,.4);}
+.sort-bin.bad{background:rgba(225,29,72,.1);border-color:rgba(251,113,133,.4);}
+.sort-bin.idk{background:rgba(13,148,136,.1);border-color:rgba(94,234,212,.35);}
+.sort-bin.drag-over{transform:scale(1.03);}
+.sort-bin.good.drag-over{background:rgba(21,128,61,.25);border-color:var(--green2);}
+.sort-bin.bad.drag-over{background:rgba(225,29,72,.2);border-color:var(--coral2);}
+.sort-bin.idk.drag-over{background:rgba(13,148,136,.2);border-color:var(--teal2);}
+.sort-bin-title{font-family:'Baloo 2',sans-serif;font-size:13px;font-weight:800;margin-bottom:8px;}
+.sort-bin.good .sort-bin-title{color:var(--green2);}
+.sort-bin.bad .sort-bin-title{color:var(--coral2);}
+.sort-bin.idk .sort-bin-title{color:var(--teal2);}
+.sort-bin-items{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;}
+.sort-placed{padding:6px 10px;border-radius:20px;font-size:11px;font-weight:800;border:1.5px solid;}
+.sort-bin.good .sort-placed{background:rgba(21,128,61,.3);border-color:var(--green2);color:var(--green2);}
+.sort-bin.bad .sort-placed{background:rgba(225,29,72,.25);border-color:var(--coral2);color:var(--coral2);}
+.sort-bin.idk .sort-placed{background:rgba(13,148,136,.25);border-color:var(--teal2);color:var(--teal2);}
+.sort-check-btn{padding:12px 30px;border-radius:30px;font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:800;background:linear-gradient(135deg,#e11d48,#fb7185);border:none;color:#fff;cursor:pointer;transition:transform .2s;}
+.sort-check-btn:hover{transform:scale(1.05);}
+.sort-feedback{margin-top:14px;font-size:14px;font-weight:700;line-height:1.6;color:rgba(255,255,255,.85);display:none;padding:14px;background:rgba(255,255,255,.05);border-radius:12px;}
+.sort-feedback.show{display:block;animation:fadeIn .4s ease;}
+
+/* ── ACTIVITY 5: BUILD YOUR ROBOT ── */
+#act5 .sec-tag{background:rgba(3,105,161,.2);border:1.5px solid var(--sky2);color:var(--sky2);}
+#act5 .sec-title{color:var(--sky2);}
+.robot-builder{width:100%;max-width:800px;margin:0 auto;display:flex;gap:20px;flex-wrap:wrap;}
+.rb-controls{flex:1;min-width:260px;display:flex;flex-direction:column;gap:12px;}
+.rb-control-group{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;}
+.rb-cg-label{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--sky2);margin-bottom:10px;}
+.rb-options{display:flex;gap:8px;flex-wrap:wrap;}
+.rb-opt{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid var(--border);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);transition:all .2s;}
+.rb-opt:hover{border-color:var(--sky2);color:var(--sky2);}
+.rb-opt.active{background:rgba(3,105,161,.3);border-color:var(--sky2);color:var(--sky2);}
+.rb-preview{flex:1;min-width:260px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+.robot-stage{width:200px;height:260px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.r-head{width:90px;height:80px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:44px;transition:all .4s;position:relative;border:3px solid;}
+.r-eye{position:absolute;width:14px;height:14px;border-radius:50%;bottom:18px;transition:background .4s;}
+.r-eye.left{left:16px;}
+.r-eye.right{right:16px;}
+.r-body{width:80px;height:80px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;transition:all .4s;border:3px solid;}
+.r-arms{display:flex;gap:8px;}
+.r-arm{width:18px;height:52px;border-radius:10px;transition:all .4s;border:2px solid;}
+.r-legs{display:flex;gap:10px;margin-top:2px;}
+.r-leg{width:22px;height:46px;border-radius:10px;transition:all .4s;border:2px solid;}
+.robot-name{font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;color:var(--sky2);text-align:center;}
+.robot-power{font-size:13px;font-weight:700;color:rgba(255,255,255,.65);text-align:center;line-height:1.5;max-width:200px;}
+.rb-save-btn{padding:12px 28px;border-radius:30px;font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:800;background:linear-gradient(135deg,#0369a1,#7dd3fc);border:none;color:#fff;cursor:pointer;transition:transform .2s;}
+.rb-save-btn:hover{transform:scale(1.05);}
+.rb-saved{text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--sky2);display:none;}
+.rb-saved.show{display:block;animation:fadeIn .4s ease;}
+
+/* ── LEADERBOARD ── */
+#act6 .sec-tag{background:rgba(245,158,11,.2);border:1.5px solid var(--amber2);color:var(--amber2);}
+#act6 .sec-title{color:var(--amber2);}
+.lb-wrap{width:100%;max-width:600px;margin:0 auto;}
+.lb-entry-form{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:20px;}
+.lb-form-label{font-size:13px;font-weight:800;color:var(--amber2);margin-bottom:8px;}
+.lb-input{width:100%;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid var(--border);color:#fff;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;outline:none;transition:border-color .2s;margin-bottom:10px;}
+.lb-input:focus{border-color:var(--amber2);}
+.lb-submit{padding:12px 28px;border-radius:30px;font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:800;background:linear-gradient(135deg,#f59e0b,#fcd34d);border:none;color:#1c0a00;cursor:pointer;transition:transform .2s;}
+.lb-submit:hover{transform:scale(1.05);}
+.lb-board{display:flex;flex-direction:column;gap:8px;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--border);transition:all .2s;animation:fadeIn .4s ease backwards;}
+.lb-row:nth-child(1){background:rgba(245,158,11,.2);border-color:var(--amber2);}
+.lb-row:nth-child(2){background:rgba(167,139,250,.12);border-color:var(--purple2);}
+.lb-row:nth-child(3){background:rgba(13,148,136,.12);border-color:var(--teal2);}
+.lb-rank{font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:800;width:36px;text-align:center;}
+.lb-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.lb-name{flex:1;font-size:15px;font-weight:800;}
+.lb-pts{font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;color:var(--amber2);}
+.lb-badge{font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;background:rgba(245,158,11,.2);border:1px solid var(--amber2);color:var(--amber2);}
+
+/* CONFETTI */
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;pointer-events:none;z-index:999;animation:cfall linear forwards;}
+@keyframes cfall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:800;padding:12px 28px;border-radius:30px;z-index:500;animation:toastAnim .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 30px rgba(124,58,237,.5);}
+@keyframes toastAnim{from{transform:translateX(-50%) translateY(20px);opacity:0;}to{transform:translateX(-50%) translateY(0);opacity:1;}}
+
+/* SCORE POPUP */
+.score-pop{position:fixed;font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800;color:var(--amber2);pointer-events:none;z-index:500;animation:scoreFloat 1.2s ease forwards;}
+@keyframes scoreFloat{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-80px) scale(1.4);}}
+
+/* CELEBRATION BANNER */
+.celeb-banner{text-align:center;padding:30px;background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(13,148,136,.2));border:2px solid rgba(167,139,250,.4);border-radius:20px;margin-top:20px;}
+.celeb-emoji{font-size:56px;animation:rb 2s ease-in-out infinite;}
+.celeb-title{font-family:'Baloo 2',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:800;background:linear-gradient(135deg,#fcd34d,#fb7185,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:10px 0 6px;}
+.celeb-sub{font-size:15px;color:rgba(255,255,255,.7);font-weight:700;margin-bottom:16px;}
+.celeb-stats{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
+.cstat{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 20px;min-width:90px;text-align:center;}
+.cstat-val{font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;color:var(--amber2);}
+.cstat-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);}
+
+@media(max-width:600px){
+  .aon-grid{grid-template-columns:1fr;}
+  .sort-bins{grid-template-columns:1fr;}
+  .pb-slots{grid-template-columns:1fr;}
+  .g2,.g3{grid-template-columns:1fr;}
+  .robot-builder{flex-direction:column;}
+  .nav-steps{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+<div id="stars"></div>
+<div id="parts"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">🤖 AI Quest</div>
+    <div class="nav-steps">
+      <div class="nav-step active" onclick="scrollTo('hero')">Home</div>
+      <div class="nav-step" onclick="scrollTo('act1')">AI or Not?</div>
+      <div class="nav-step" onclick="scrollTo('act2')">Prompt Lab</div>
+      <div class="nav-step" onclick="scrollTo('act3')">Quiz</div>
+      <div class="nav-step" onclick="scrollTo('act4')">AI Sorter</div>
+      <div class="nav-step" onclick="scrollTo('act5')">Build Robot</div>
+      <div class="nav-step" onclick="scrollTo('act6')">Leaderboard</div>
+    </div>
+    <div class="nav-pts">⭐ <span id="total-pts">0</span> pts</div>
+  </div>
+</nav>
+
+<div class="app">
+
+<!-- ═══ HERO ═══ -->
+<div class="section" id="hero">
+  <div class="hero-planet"><div class="hero-robot">🤖</div></div>
+  <div class="hero-title">AI Quest<br>Workshop!</div>
+  <div class="hero-sub">Learn · Play · Create · Become an AI Explorer!</div>
+  <div class="hero-badges">
+    <div class="hbadge hb1">🎮 5 Fun Activities</div>
+    <div class="hbadge hb2">⭐ Earn Points</div>
+    <div class="hbadge hb3">🏆 Leaderboard</div>
+  </div>
+  <button class="start-btn" onclick="scrollTo('act1')">🚀 Start the Adventure!</button>
+</div>
+
+<!-- ═══ ACT 1: AI OR NOT? ═══ -->
+<div class="section" id="act1">
+  <div style="width:100%;max-width:800px;">
+    <div class="sec-header">
+      <div class="sec-tag">Activity 1 of 5</div>
+      <div class="sec-title">🤔 AI or NOT AI?</div>
+      <div class="sec-desc">Tap each card — is it powered by AI or not? Score points for every correct answer!</div>
+    </div>
+    <div class="aon-score" id="aon-score">Score: 0 / 0</div>
+    <div class="aon-grid" id="aon-grid"></div>
+    <div style="text-align:center;margin-top:10px;">
+      <button class="reset-btn" onclick="initAON()">🔄 New Round</button>
+      <button class="reset-btn" style="margin-left:8px;background:var(--teal);" onclick="scrollTo('act2')">Next Activity →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ACT 2: PROMPT BUILDER ═══ -->
+<div class="section" id="act2">
+  <div class="sec-header">
+    <div class="sec-tag" style="background:rgba(13,148,136,.2);border:1.5px solid var(--teal2);color:var(--teal2);">Activity 2 of 5</div>
+    <div class="sec-title" style="color:var(--teal2);">🧪 Prompt Lab!</div>
+    <div class="sec-desc">Build the perfect AI prompt by picking chips below. Watch your prompt come alive!</div>
+  </div>
+  <div class="prompt-builder">
+    <div class="pb-bank">
+      <div class="pb-bank-row">
+        <span class="pb-bank-label">Topic</span>
+        <div id="chips-topic"></div>
+      </div>
+      <div class="pb-bank-row">
+        <span class="pb-bank-label">Style</span>
+        <div id="chips-style"></div>
+      </div>
+      <div class="pb-bank-row">
+        <span class="pb-bank-label">Audience</span>
+        <div id="chips-audience"></div>
+      </div>
+      <div class="pb-bank-row">
+        <span class="pb-bank-label">Length</span>
+        <div id="chips-length"></div>
+      </div>
+    </div>
+    <div style="margin:16px 0;border-top:1px solid var(--border);padding-top:16px;">
+      <div style="font-size:12px;font-weight:800;color:var(--teal2);margin-bottom:8px;">✨ YOUR PROMPT:</div>
+      <div class="pb-output" id="pb-output">Pick chips above to build your prompt...</div>
+    </div>
+    <div class="pb-actions">
+      <button class="pb-try" onclick="tryPrompt()">🤖 See AI's Answer!</button>
+      <button class="pb-clear" onclick="clearPrompt()">🗑 Clear</button>
+      <button class="pb-try" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;" onclick="scrollTo('act3')">Next →</button>
+    </div>
+    <div class="ai-resp-box" id="ai-resp"></div>
+  </div>
+</div>
+
+<!-- ═══ ACT 3: QUIZ ═══ -->
+<div class="section" id="act3">
+  <div class="sec-header">
+    <div class="sec-tag">Activity 3 of 5</div>
+    <div class="sec-title" style="color:var(--amber2);">⚡ AI Brain Quiz!</div>
+    <div class="sec-desc">8 questions about AI. Think fast — bonus points for speed!</div>
+  </div>
+  <div class="quiz-wrap">
+    <div class="quiz-progress"><div class="quiz-prog-fill" id="quiz-prog" style="width:0%"></div></div>
+    <div id="quiz-container"></div>
+    <div class="quiz-done" id="quiz-done">
+      <div class="quiz-score-big" id="quiz-final-score">0/8</div>
+      <div class="quiz-msg" id="quiz-msg"></div>
+      <button class="reset-btn" onclick="initQuiz()" style="margin-right:8px;">🔄 Play Again</button>
+      <button class="reset-btn" style="background:var(--coral);" onclick="scrollTo('act4')">Next Activity →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ACT 4: AI SORTER ═══ -->
+<div class="section" id="act4">
+  <div class="sec-header">
+    <div class="sec-tag" style="background:rgba(225,29,72,.2);border:1.5px solid var(--coral2);color:var(--coral2);">Activity 4 of 5</div>
+    <div class="sec-title" style="color:var(--coral2);">⚖️ AI Sorter Challenge!</div>
+    <div class="sec-desc">Drag each AI use into the right bucket — Good, Bad, or It Depends!</div>
+  </div>
+  <div class="sort-wrap">
+    <div style="font-size:12px;font-weight:800;color:rgba(255,255,255,.4);margin-bottom:8px;text-align:center;">DRAG THESE ITEMS:</div>
+    <div class="sort-cards-pool" id="sort-pool"></div>
+    <div class="sort-bins">
+      <div class="sort-bin good" id="bin-good" ondragover="dragOver(event)" ondrop="dropItem(event,'good')" ondragleave="dragLeave(event)">
+        <div class="sort-bin-title">✅ Good Use</div>
+        <div class="sort-bin-items" id="bin-good-items"></div>
+      </div>
+      <div class="sort-bin bad" id="bin-bad" ondragover="dragOver(event)" ondrop="dropItem(event,'bad')" ondragleave="dragLeave(event)">
+        <div class="sort-bin-title">⚠️ Harmful Use</div>
+        <div class="sort-bin-items" id="bin-bad-items"></div>
+      </div>
+      <div class="sort-bin idk" id="bin-idk" ondragover="dragOver(event)" ondrop="dropItem(event,'idk')" ondragleave="dragLeave(event)">
+        <div class="sort-bin-title">🤔 It Depends</div>
+        <div class="sort-bin-items" id="bin-idk-items"></div>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <button class="sort-check-btn" onclick="checkSort()">✅ Check My Answers!</button>
+      <button class="reset-btn" style="margin-left:8px;" onclick="initSort()">🔄 Reset</button>
+    </div>
+    <div class="sort-feedback" id="sort-feedback"></div>
+  </div>
+</div>
+
+<!-- ═══ ACT 5: BUILD YOUR ROBOT ═══ -->
+<div class="section" id="act5">
+  <div class="sec-header">
+    <div class="sec-tag" style="background:rgba(3,105,161,.2);border:1.5px solid var(--sky2);color:var(--sky2);">Activity 5 of 5</div>
+    <div class="sec-title" style="color:var(--sky2);">🔧 Build Your AI Robot!</div>
+    <div class="sec-desc">Customise your very own AI robot — choose its look, superpower, and name!</div>
+  </div>
+  <div class="robot-builder">
+    <div class="rb-controls">
+      <div class="rb-control-group">
+        <div class="rb-cg-label">🎨 Robot Colour</div>
+        <div class="rb-options" id="rb-colors"></div>
+      </div>
+      <div class="rb-control-group">
+        <div class="rb-cg-label">👁️ Eye Style</div>
+        <div class="rb-options" id="rb-eyes"></div>
+      </div>
+      <div class="rb-control-group">
+        <div class="rb-cg-label">⚡ Superpower</div>
+        <div class="rb-options" id="rb-powers"></div>
+      </div>
+      <div class="rb-control-group">
+        <div class="rb-cg-label">📛 Robot Name</div>
+        <input type="text" class="lb-input" id="rb-name-input" placeholder="e.g. ZARA-7 or BOLT" maxlength="12" oninput="updateRobot()">
+      </div>
+    </div>
+    <div class="rb-preview">
+      <div class="robot-stage" id="robot-stage"></div>
+      <div class="robot-name" id="rb-display-name">MY ROBOT</div>
+      <div class="robot-power" id="rb-display-power">Pick a superpower!</div>
+      <button class="rb-save-btn" onclick="saveRobot()">💾 Save My Robot!</button>
+      <div class="rb-saved" id="rb-saved">🎉 Robot saved! +50 pts</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ACT 6: LEADERBOARD ═══ -->
+<div class="section" id="act6">
+  <div class="sec-header">
+    <div class="sec-tag">🏆 Final Score</div>
+    <div class="sec-title" style="color:var(--amber2);">Leaderboard!</div>
+    <div class="sec-desc">Enter your name and see how you rank against other AI Explorers!</div>
+  </div>
+  <div class="lb-wrap">
+    <div class="lb-entry-form">
+      <div class="lb-form-label">Your Name</div>
+      <input type="text" class="lb-input" id="lb-name" placeholder="Enter your name..." maxlength="20">
+      <div style="font-size:20px;font-weight:800;color:var(--amber2);margin-bottom:10px;">Your Score: <span id="lb-your-score">0</span> pts</div>
+      <button class="lb-submit" onclick="submitScore()">🚀 Submit Score!</button>
+    </div>
+    <div class="lb-board" id="lb-board"></div>
+    <div class="celeb-banner" id="celeb" style="display:none;">
+      <div class="celeb-emoji">🏆</div>
+      <div class="celeb-title">You're an AI Explorer!</div>
+      <div class="celeb-sub">Amazing work completing the AI Quest Workshop!</div>
+      <div class="celeb-stats">
+        <div class="cstat"><div class="cstat-val" id="c-pts">0</div><div class="cstat-label">Total Points</div></div>
+        <div class="cstat"><div class="cstat-val">5/5</div><div class="cstat-label">Activities</div></div>
+        <div class="cstat"><div class="cstat-val">🏆</div><div class="cstat-label">AI Expert</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ── GLOBALS
+let totalPts = 0;
+let curX=0, curY=0, trailX=0, trailY=0;
+
+// ── CURSOR
+const cur = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+document.addEventListener('mousemove', e => {
+  curX = e.clientX; curY = e.clientY;
+  cur.style.left = curX+'px'; cur.style.top = curY+'px';
+});
+setInterval(() => {
+  trailX += (curX - trailX) * 0.15;
+  trailY += (curY - trailY) * 0.15;
+  trail.style.left = trailX+'px'; trail.style.top = trailY+'px';
+}, 16);
+document.addEventListener('mousedown', () => { cur.style.width='14px'; cur.style.height='14px'; });
+document.addEventListener('mouseup', () => { cur.style.width='20px'; cur.style.height='20px'; });
+
+// ── STARS & PARTICLES
+const S = document.getElementById('stars');
+for(let i=0;i<120;i++){const s=document.createElement('div');s.className='sd';const z=Math.random()*3+1;s.style.cssText=`width:${z}px;height:${z}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+1).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;S.appendChild(s);}
+const PC=document.getElementById('parts');
+const pcs=['#7c3aed','#f59e0b','#e11d48','#0d9488','#a78bfa','#5eead4'];
+for(let i=0;i<18;i++){const p=document.createElement('div');p.className='pt';const z=Math.random()*8+4;p.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;background:${pcs[~~(Math.random()*pcs.length)]};--pd:${(Math.random()*14+8).toFixed(1)}s;animation-delay:${(Math.random()*15).toFixed(1)}s`;PC.appendChild(p);}
+
+// ── SCROLL
+function scrollTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});document.querySelectorAll('.nav-step').forEach((s,i)=>{s.classList.toggle('active',['hero','act1','act2','act3','act4','act5','act6'][i]===id);});}
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id=e.target.id;document.querySelectorAll('.nav-step').forEach((s,i)=>{s.classList.toggle('active',['hero','act1','act2','act3','act4','act5','act6'][i]===id);});}});},{threshold:.3});
+document.querySelectorAll('.section').forEach(s=>obs.observe(s));
+
+// ── POINTS
+function addPts(n, x, y) {
+  totalPts += n;
+  document.getElementById('total-pts').textContent = totalPts;
+  document.getElementById('lb-your-score').textContent = totalPts;
+  document.getElementById('c-pts').textContent = totalPts;
+  if(x && y) {
+    const pop = document.createElement('div');
+    pop.className = 'score-pop';
+    pop.textContent = '+'+n+'pts!';
+    pop.style.left = x+'px'; pop.style.top = y+'px';
+    document.body.appendChild(pop);
+    setTimeout(()=>pop.remove(), 1200);
+  }
+}
+
+// ── TOAST
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2500);
+}
+
+// ── CONFETTI
+function confetti() {
+  const colors=['#f59e0b','#a78bfa','#5eead4','#fb7185','#86efac','#7dd3fc'];
+  for(let i=0;i<50;i++){
+    const c=document.createElement('div');
+    c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[~~(Math.random()*colors.length)]};width:${Math.random()*12+6}px;height:${Math.random()*12+6}px;animation-duration:${Math.random()*2+1.5}s;animation-delay:${Math.random()*0.5}s;`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 4000);
+  }
+}
+
+// ═══════════════════════════════════════
+// ACTIVITY 1: AI OR NOT?
+// ═══════════════════════════════════════
+const aonData = [
+  {icon:'🗣️',label:'Voice Assistant (Siri)',hint:'Listens & speaks',ai:true,exp:'YES! Siri uses NLP — AI that understands language!'},
+  {icon:'🔦',label:'A Torch / Flashlight',hint:'Lights up the dark',ai:false,exp:'Nope! A torch just converts battery to light. No AI needed!'},
+  {icon:'🎵',label:'Spotify Recommendations',hint:'Suggests songs',ai:true,exp:'YES! Spotify AI learns your taste and picks songs just for you!'},
+  {icon:'🚗',label:'A Regular Car',hint:'Drives on roads',ai:false,exp:'A normal car has no AI. A SELF-DRIVING car does!'},
+  {icon:'📷',label:'Face Unlock on Phone',hint:'Scans your face',ai:true,exp:'YES! Face recognition is Computer Vision AI!'},
+  {icon:'🖊️',label:'A Pencil',hint:'Writes & draws',ai:false,exp:'No AI here! A pencil is pure wood and graphite.'},
+  {icon:'📧',label:'Gmail Spam Filter',hint:'Sorts your email',ai:true,exp:'YES! Gmail AI learns what spam looks like and blocks it!'},
+  {icon:'⏰',label:'An Alarm Clock',hint:'Wakes you up',ai:false,exp:'Just a timer! No learning, no thinking — no AI!'},
+  {icon:'🌍',label:'Google Translate',hint:'Changes languages',ai:true,exp:'YES! Google Translate uses NLP AI trained on billions of sentences!'},
+  {icon:'🎮',label:'A Video Game Enemy',hint:'Fights back at you',ai:true,exp:'YES! Game enemies use AI to decide how to fight you!'},
+  {icon:'🌡️',label:'A Thermometer',hint:'Measures temperature',ai:false,exp:'Just physics! A thermometer reacts to heat — no AI!'},
+  {icon:'🏥',label:'AI Medical Scan',hint:'Finds diseases in X-rays',ai:true,exp:'YES! AI analyses X-rays and can spot diseases in seconds!'},
+];
+
+let aonAnswered = 0, aonCorrect = 0, aonPool = [];
+function initAON() {
+  aonPool = [...aonData].sort(()=>Math.random()-.5).slice(0,8);
+  aonAnswered = 0; aonCorrect = 0;
+  document.getElementById('aon-score').textContent = 'Score: 0 / 0';
+  const grid = document.getElementById('aon-grid');
+  grid.innerHTML = '';
+  aonPool.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'aon-card';
+    card.style.animationDelay = (i*0.08)+'s';
+    card.innerHTML = `<div class="aon-icon">${item.icon}</div><div class="aon-label">${item.label}</div><div class="aon-hint">${item.hint}</div><div style="display:flex;gap:8px;justify-content:center;margin-top:10px;"><button onclick="answerAON(${i},true,event)" style="padding:7px 16px;border-radius:20px;font-size:12px;font-weight:800;background:rgba(21,128,61,.3);border:1.5px solid #86efac;color:#86efac;cursor:pointer;">🤖 AI</button><button onclick="answerAON(${i},false,event)" style="padding:7px 16px;border-radius:20px;font-size:12px;font-weight:800;background:rgba(107,114,128,.2);border:1.5px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);cursor:pointer;">❌ Not AI</button></div><div class="aon-result" id="aon-res-${i}"></div><div id="aon-exp-${i}" style="font-size:11px;color:rgba(255,255,255,.6);margin-top:6px;display:none;font-weight:600;line-height:1.4;"></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function answerAON(i, guessAI, e) {
+  const card = document.getElementById('aon-grid').children[i];
+  if(card.classList.contains('revealed')) return;
+  card.classList.add('revealed');
+  const item = aonPool[i];
+  const correct = guessAI === item.ai;
+  card.classList.add(correct ? 'correct' : 'wrong');
+  const res = document.getElementById('aon-res-'+i);
+  res.textContent = correct ? '✓ Correct!' : '✗ Wrong!';
+  document.getElementById('aon-exp-'+i).textContent = item.exp;
+  document.getElementById('aon-exp-'+i).style.display = 'block';
+  if(correct) { aonCorrect++; addPts(10, e.clientX, e.clientY); confettiSmall(); }
+  aonAnswered++;
+  document.getElementById('aon-score').textContent = `Score: ${aonCorrect} / ${aonAnswered}`;
+  if(aonAnswered === aonPool.length && aonCorrect >= 6) { toast('🎉 Amazing! You know your AI!'); }
+}
+
+function confettiSmall() {
+  const colors=['#f59e0b','#a78bfa','#5eead4'];
+  for(let i=0;i<15;i++){const c=document.createElement('div');c.className='confetti-piece';c.style.cssText=`left:${30+Math.random()*40}vw;top:30vh;background:${colors[~~(Math.random()*3)]};width:8px;height:8px;animation-duration:${Math.random()*1.5+1}s;animation-delay:${Math.random()*0.3}s;`;document.body.appendChild(c);setTimeout(()=>c.remove(),3000);}
+}
+
+// ═══════════════════════════════════════
+// ACTIVITY 2: PROMPT BUILDER
+// ═══════════════════════════════════════
+const pbData = {
+  topic: ['dolphins 🐬', 'the Moon 🌙', 'cricket 🏏', 'robots 🤖', 'dinosaurs 🦕', 'space 🚀'],
+  style: ['funny 😂', 'simple 📖', 'exciting ⚡', 'as a story 📚', 'with examples 💡'],
+  audience: ['for a 10-year-old', 'for beginners', 'for students', 'in easy English'],
+  length: ['in 3 sentences', 'in 5 bullet points', 'in one paragraph', 'with just 3 facts'],
+};
+
+const pbSelected = { topic:'', style:'', audience:'', length:'' };
+
+const aiResponses = {
+  'dolphins 🐬': ['Dolphins are incredibly smart animals that live in oceans and rivers! 🐬 They use a special skill called echolocation — they make clicking sounds that bounce off objects to "see" underwater. Dolphins are so clever that they even have names for each other and call out to their friends!'],
+  'the Moon 🌙': ['The Moon is Earth\'s only natural neighbour in space — it orbits us every 27 days! 🌙 The Moon has no air, no wind, and no water — so if you went there, your footprints would stay for millions of years! The Moon controls our ocean tides by pulling on Earth\'s water with its gravity.'],
+  'cricket 🏏': ['Cricket is one of the world\'s most popular sports, played in over 100 countries! 🏏 A match can last anywhere from 3 hours (T20) to 5 whole days (Test cricket). India won the ICC World Cup in 1983 and 2011 — and our players like Sachin Tendulkar became legends known worldwide!'],
+  'robots 🤖': ['Robots are machines that can be programmed to do tasks automatically — some are simple, some are incredibly smart! 🤖 The first industrial robot started working in a car factory in 1961 — it could lift heavy metal parts all day without getting tired. Today, robots help doctors perform surgeries, explore other planets, and even deliver your food!'],
+  'dinosaurs 🦕': ['Dinosaurs ruled Earth for over 165 million years — that\'s 800 times longer than humans have existed! 🦕 Not all dinosaurs were huge — some were the size of chickens! Scientists believe a massive asteroid hit Earth 66 million years ago, blocking sunlight and causing the dinosaurs to go extinct.'],
+  'space 🚀': ['Space is almost completely empty — so empty that sound cannot travel through it! 🚀 The nearest star to our Sun is Proxima Centauri, and even travelling at the speed of light, it would take 4 years to get there. Space has no top or bottom — every direction is just "away" from where you are!'],
+};
+
+function initPromptBuilder() {
+  Object.keys(pbData).forEach(cat => {
+    const el = document.getElementById('chips-'+cat);
+    el.innerHTML = '';
+    el.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+    pbData[cat].forEach(val => {
+      const chip = document.createElement('span');
+      chip.className = `pb-chip ${cat}`;
+      chip.textContent = val;
+      chip.onclick = () => selectChip(cat, val, chip);
+      el.appendChild(chip);
+    });
+  });
+  updatePromptOutput();
+}
+
+function selectChip(cat, val, chip) {
+  // deselect old
+  document.querySelectorAll(`.pb-chip.${cat}`).forEach(c => c.classList.remove('selected'));
+  pbSelected[cat] = val;
+  chip.classList.add('selected');
+  updatePromptOutput();
+}
+
+function updatePromptOutput() {
+  const {topic, style, audience, length} = pbSelected;
+  const out = document.getElementById('pb-output');
+  if(!topic && !style && !audience && !length) { out.textContent = 'Pick chips above to build your prompt...'; return; }
+  let prompt = 'Tell me ';
+  if(style) prompt += `something <em>${style}</em> `;
+  if(topic) prompt += `about <em>${topic}</em> `;
+  if(audience) prompt += `<em>${audience}</em> `;
+  if(length) prompt += `<em>${length}</em>`;
+  prompt += '.';
+  out.innerHTML = '💬 ' + prompt;
+  document.getElementById('ai-resp').classList.remove('show');
+}
+
+function tryPrompt() {
+  const {topic, style, audience, length} = pbSelected;
+  if(!topic) { toast('Pick a TOPIC first!'); return; }
+  const resp = document.getElementById('ai-resp');
+  const responses = aiResponses[topic] || ['Great question! AI would generate a detailed, thoughtful answer about that topic just for you! 🤖'];
+  resp.innerHTML = '<strong style="color:var(--teal2);">🤖 AI Says:</strong><br><br>' + responses[0];
+  resp.classList.add('show');
+  addPts(20);
+  toast('🎉 Great prompt! +20 pts!');
+  confettiSmall();
+}
+
+function clearPrompt() {
+  Object.keys(pbSelected).forEach(k => pbSelected[k]='');
+  document.querySelectorAll('.pb-chip').forEach(c=>c.classList.remove('selected'));
+  updatePromptOutput();
+  document.getElementById('ai-resp').classList.remove('show');
+}
+
+// ═══════════════════════════════════════
+// ACTIVITY 3: QUIZ
+// ═══════════════════════════════════════
+const quizData = [
+  {q:'What does AI stand for?',opts:['Automatic Intelligence','Artificial Intelligence','Amazing Internet','Advanced Input'],ans:1,exp:'AI = Artificial Intelligence — making computers think and learn like humans!'},
+  {q:'Which of these is an example of AI in daily life?',opts:['A ceiling fan','A YouTube recommendation','A pencil','A glass of water'],ans:1,exp:'YouTube uses AI to study what you watch and suggest videos you\'ll love!'},
+  {q:'What is "Machine Learning"?',opts:['A machine that goes to school','AI learning from lots of examples','A robot teacher','Learning how to fix machines'],ans:1,exp:'Machine Learning means AI studies thousands of examples to get smarter — just like you practice cricket to get better!'},
+  {q:'What is a "Prompt"?',opts:['A loud alarm','The message/question you give to AI','A type of robot','The speed of a computer'],ans:1,exp:'A prompt is your instruction to AI. A clear, detailed prompt = a much better answer!'},
+  {q:'Which is NOT a superpower of AI?',opts:['Seeing images','Feeling emotions','Translating languages','Generating pictures'],ans:1,exp:'AI cannot truly feel emotions! It can simulate responses, but it doesn\'t actually feel happy, sad, or excited.'},
+  {q:'What is a "Deepfake"?',opts:['A very deep swimming pool','Fake AI-generated videos of real people','A type of computer chip','A hacking tool'],ans:1,exp:'Deepfakes use AI to create very realistic fake videos of real people saying or doing things they never did. Very dangerous!'},
+  {q:'Who is responsible for making sure AI is used fairly?',opts:['Only scientists','Only the government','Everyone — scientists, companies, and us!','Nobody — AI decides for itself'],ans:2,exp:'AI ethics is everyone\'s job! Scientists, companies, governments AND ordinary people like you all have a role!'},
+  {q:'Which job involves writing the best questions for AI?',opts:['Prompt Engineer','Data Janitor','Robot Doctor','Screen Painter'],ans:0,exp:'Prompt Engineers write perfect instructions for AI — and they are paid very well for this skill!'},
+];
+
+let qIdx=0, qScore=0, qAnswered=false;
+function initQuiz(){qIdx=0;qScore=0;document.getElementById('quiz-done').classList.remove('show');renderQ();}
+function renderQ(){
+  qAnswered=false;
+  const c=document.getElementById('quiz-container');
+  if(qIdx>=quizData.length){showQuizDone();return;}
+  const q=quizData[qIdx];
+  document.getElementById('quiz-prog').style.width=((qIdx/quizData.length)*100)+'%';
+  c.innerHTML=`<div class="quiz-q-num">Question ${qIdx+1} of ${quizData.length}</div><div class="quiz-question">${q.q}</div><div class="quiz-opts" id="quiz-opts">${q.opts.map((o,i)=>`<div class="quiz-opt" onclick="answerQ(${i})">${['A','B','C','D'][i]}. ${o}</div>`).join('')}</div><div class="quiz-exp" id="quiz-exp">${q.exp}</div><button class="quiz-next" id="quiz-next" onclick="nextQ()">Next Question →</button>`;
+}
+function answerQ(i){
+  if(qAnswered)return; qAnswered=true;
+  const q=quizData[qIdx];
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,j)=>{o.classList.add('locked');if(j===q.ans)o.classList.add('correct');else if(j===i&&i!==q.ans)o.classList.add('wrong');});
+  if(i===q.ans){qScore++;addPts(15);confettiSmall();toast('✅ Correct! +15 pts');}else{toast('❌ Not quite! Check the explanation.');}
+  document.getElementById('quiz-exp').classList.add('show');
+  document.getElementById('quiz-next').classList.add('show');
+}
+function nextQ(){qIdx++;renderQ();}
+function showQuizDone(){
+  document.getElementById('quiz-container').innerHTML='';
+  document.getElementById('quiz-prog').style.width='100%';
+  document.getElementById('quiz-final-score').textContent=qScore+'/'+quizData.length;
+  const msgs=['Keep practising!','Good effort!','Nice work!','Great job!','Amazing!','You\'re an AI genius! 🏆'];
+  document.getElementById('quiz-msg').textContent=msgs[Math.min(~~(qScore/quizData.length*5),5)];
+  document.getElementById('quiz-done').classList.add('show');
+  if(qScore>=6)confetti();
+}
+
+// ═══════════════════════════════════════
+// ACTIVITY 4: AI SORTER
+// ═══════════════════════════════════════
+const sortItems = [
+  {id:'s1',text:'🏥 AI diagnosing diseases',correct:'good'},
+  {id:'s2',text:'🎭 AI deepfake videos',correct:'bad'},
+  {id:'s3',text:'🌾 AI helping farmers',correct:'good'},
+  {id:'s4',text:'👁️ AI surveillance cameras',correct:'idk'},
+  {id:'s5',text:'📧 AI filtering spam email',correct:'good'},
+  {id:'s6',text:'🤖 AI replacing all jobs',correct:'bad'},
+  {id:'s7',text:'🎓 AI personalised tutoring',correct:'good'},
+  {id:'s8',text:'📰 AI spreading fake news',correct:'bad'},
+  {id:'s9',text:'🚗 AI self-driving cars',correct:'idk'},
+];
+const sortPlacements = {};
+let dragItem = null;
+
+function initSort(){
+  Object.keys(sortPlacements).forEach(k=>delete sortPlacements[k]);
+  ['bin-good-items','bin-bad-items','bin-idk-items'].forEach(id=>document.getElementById(id).innerHTML='');
+  document.getElementById('sort-feedback').classList.remove('show');
+  const pool=document.getElementById('sort-pool');
+  pool.innerHTML='';
+  const shuffled=[...sortItems].sort(()=>Math.random()-.5);
+  shuffled.forEach((item,i)=>{
+    const el=document.createElement('div');
+    el.className='sort-item';
+    el.id=item.id;
+    el.draggable=true;
+    el.style.animationDelay=(i*0.08)+'s';
+    el.style.background='rgba(124,58,237,.2)';
+    el.style.borderColor='var(--purple2)';
+    el.style.color='var(--purple2)';
+    el.textContent=item.text;
+    el.addEventListener('dragstart',e=>{dragItem=item.id;e.dataTransfer.setData('text',item.id);});
+    el.addEventListener('touchstart',handleTouchStart,{passive:true});
+    el.addEventListener('touchmove',handleTouchMove,{passive:false});
+    el.addEventListener('touchend',handleTouchEnd);
+    pool.appendChild(el);
+  });
+}
+
+function dragOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+function dragLeave(e){e.currentTarget.classList.remove('drag-over');}
+function dropItem(e,bin){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const id=e.dataTransfer.getData('text')||dragItem;
+  if(!id)return;
+  const item=sortItems.find(s=>s.id===id);
+  if(!item)return;
+  const srcEl=document.getElementById(id);
+  if(srcEl){srcEl.classList.add('placed');}
+  sortPlacements[id]=bin;
+  const placed=document.createElement('div');
+  placed.className='sort-placed';
+  placed.textContent=item.text;
+  document.getElementById('bin-'+bin+'-items').appendChild(placed);
+  dragItem=null;
+}
+
+let touchEl=null,touchClone=null;
+function handleTouchStart(e){touchEl=e.currentTarget;dragItem=touchEl.id;}
+function handleTouchMove(e){
+  e.preventDefault();
+  if(!touchEl)return;
+  const t=e.touches[0];
+  if(!touchClone){touchClone=touchEl.cloneNode(true);touchClone.style.cssText='position:fixed;opacity:.8;pointer-events:none;z-index:999;transform:scale(1.1);';document.body.appendChild(touchClone);}
+  touchClone.style.left=(t.clientX-50)+'px';touchClone.style.top=(t.clientY-20)+'px';
+  const binEls=document.querySelectorAll('.sort-bin');
+  binEls.forEach(b=>{const r=b.getBoundingClientRect();if(t.clientX>r.left&&t.clientX<r.right&&t.clientY>r.top&&t.clientY<r.bottom){b.classList.add('drag-over');}else{b.classList.remove('drag-over');}});
+}
+function handleTouchEnd(e){
+  if(touchClone){touchClone.remove();touchClone=null;}
+  if(!touchEl)return;
+  const t=e.changedTouches[0];
+  const binEls=document.querySelectorAll('.sort-bin');
+  binEls.forEach(b=>{
+    b.classList.remove('drag-over');
+    const r=b.getBoundingClientRect();
+    if(t.clientX>r.left&&t.clientX<r.right&&t.clientY>r.top&&t.clientY<r.bottom){
+      const bin=b.id.replace('bin-','').replace('-items','').replace('bin-','');
+      const binKey=b.classList.contains('good')?'good':b.classList.contains('bad')?'bad':'idk';
+      dropItemTouch(touchEl.id,binKey);
+    }
+  });
+  touchEl=null;dragItem=null;
+}
+function dropItemTouch(id,bin){
+  const item=sortItems.find(s=>s.id===id);
+  if(!item)return;
+  const srcEl=document.getElementById(id);
+  if(srcEl){srcEl.classList.add('placed');}
+  sortPlacements[id]=bin;
+  const placed=document.createElement('div');
+  placed.className='sort-placed';
+  placed.textContent=item.text;
+  document.getElementById('bin-'+bin+'-items').appendChild(placed);
+}
+
+function checkSort(){
+  let correct=0;
+  sortItems.forEach(item=>{if(sortPlacements[item.id]===item.correct)correct++;});
+  const fb=document.getElementById('sort-feedback');
+  const pct=Math.round((correct/sortItems.length)*100);
+  fb.innerHTML=`<strong style="color:var(--amber2)">You got ${correct}/${sortItems.length} correct (${pct}%)!</strong><br><br>💡 <strong style="color:var(--teal2)">Here are the answers:</strong><br>${sortItems.map(i=>`• ${i.text} → <strong>${{good:'✅ Good',bad:'⚠️ Harmful',idk:'🤔 It Depends'}[i.correct]}</strong>`).join('<br>')}`;
+  fb.classList.add('show');
+  addPts(correct*8);
+  if(correct>=7)confetti();
+  toast(`${correct>=7?'🎉 Brilliant!':'Good try!'} ${correct}/${sortItems.length} correct! +${correct*8} pts`);
+}
+
+// ═══════════════════════════════════════
+// ACTIVITY 5: BUILD YOUR ROBOT
+// ═══════════════════════════════════════
+const rbColors = [
+  {name:'Purple',head:'linear-gradient(145deg,#a78bfa,#7c3aed)',border:'#a78bfa',body:'linear-gradient(160deg,#7c3aed,#1e1b4b)',eye:'#f59e0b'},
+  {name:'Teal',head:'linear-gradient(145deg,#5eead4,#0d9488)',border:'#5eead4',body:'linear-gradient(160deg,#0d9488,#042f2e)',eye:'#fb7185'},
+  {name:'Coral',head:'linear-gradient(145deg,#fb7185,#e11d48)',border:'#fb7185',body:'linear-gradient(160deg,#e11d48,#450a16)',eye:'#a78bfa'},
+  {name:'Sky',head:'linear-gradient(145deg,#7dd3fc,#0369a1)',border:'#7dd3fc',body:'linear-gradient(160deg,#0369a1,#012340)',eye:'#fcd34d'},
+  {name:'Amber',head:'linear-gradient(145deg,#fcd34d,#f59e0b)',border:'#fcd34d',body:'linear-gradient(160deg,#f59e0b,#451a03)',eye:'#5eead4'},
+  {name:'Green',head:'linear-gradient(145deg,#86efac,#15803d)',border:'#86efac',body:'linear-gradient(160deg,#15803d,#052e16)',eye:'#fb7185'},
+];
+const rbEyes = [{name:'Round 👀',shape:'circle'},{name:'Square 🟦',shape:'square'},{name:'Star ⭐',shape:'star'},{name:'Heart ❤️',shape:'heart'}];
+const rbPowers = [
+  {name:'🧠 Super Smart',desc:'Can answer any question instantly'},
+  {name:'🗣️ Translator',desc:'Speaks 100 languages perfectly'},
+  {name:'🎨 Artist',desc:'Creates beautiful art from words'},
+  {name:'🏥 Healer',desc:'Diagnoses and helps cure diseases'},
+  {name:'🌍 Guardian',desc:'Monitors and protects the planet'},
+  {name:'🎓 Teacher',desc:'Teaches every subject to anyone'},
+];
+let rbState = {color:0,eye:0,power:0,name:'MY ROBOT',saved:false};
+
+function initRobotBuilder(){
+  // Colors
+  const ce=document.getElementById('rb-colors');
+  rbColors.forEach((c,i)=>{const b=document.createElement('div');b.className='rb-opt'+(i===0?' active':'');b.style.cssText=`background:${c.head.replace('linear-gradient(145deg,','').split(',')[0]+'20'};border-color:${c.border};color:${c.border};`;b.textContent=c.name;b.onclick=()=>{rbState.color=i;document.querySelectorAll('#rb-colors .rb-opt').forEach((x,j)=>x.classList.toggle('active',j===i));renderRobot();};ce.appendChild(b);});
+  // Eyes
+  const ee=document.getElementById('rb-eyes');
+  rbEyes.forEach((e,i)=>{const b=document.createElement('div');b.className='rb-opt'+(i===0?' active':'');b.textContent=e.name;b.onclick=()=>{rbState.eye=i;document.querySelectorAll('#rb-eyes .rb-opt').forEach((x,j)=>x.classList.toggle('active',j===i));renderRobot();};ee.appendChild(b);});
+  // Powers
+  const pe=document.getElementById('rb-powers');
+  rbPowers.forEach((p,i)=>{const b=document.createElement('div');b.className='rb-opt'+(i===0?' active':'');b.textContent=p.name;b.onclick=()=>{rbState.power=i;document.querySelectorAll('#rb-powers .rb-opt').forEach((x,j)=>x.classList.toggle('active',j===i));updateRobot();};pe.appendChild(b);});
+  renderRobot();
+}
+
+function updateRobot(){
+  const nameInput=document.getElementById('rb-name-input').value.toUpperCase()||'MY ROBOT';
+  rbState.name=nameInput;
+  renderRobot();
+}
+
+function renderRobot(){
+  const col=rbColors[rbState.color];
+  const eyeStyle=rbEyes[rbState.eye].shape;
+  const power=rbPowers[rbState.power];
+  const eyeRadius=eyeStyle==='circle'?'50%':eyeStyle==='square'?'3px':'50%';
+  const eyeContent=eyeStyle==='star'?'⭐':eyeStyle==='heart'?'❤️':'';
+  const stage=document.getElementById('robot-stage');
+  stage.innerHTML=`
+    <div style="width:5px;height:22px;background:${col.border};margin:0 auto;border-radius:3px;position:relative;">
+      <div style="width:12px;height:12px;border-radius:50%;background:#fb7185;position:absolute;top:-6px;left:-3.5px;animation:blink 1.2s ease-in-out infinite;box-shadow:0 0 8px #fb7185;"></div>
+    </div>
+    <div style="width:88px;height:78px;background:${col.head};border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:36px;border:3px solid ${col.border};box-shadow:0 0 20px ${col.border}44;position:relative;">
+      🤖
+      <div style="position:absolute;bottom:12px;left:14px;width:16px;height:16px;border-radius:${eyeRadius};background:${col.eye};font-size:${eyeContent?'10px':'0'};display:flex;align-items:center;justify-content:center;">${eyeContent}</div>
+      <div style="position:absolute;bottom:12px;right:14px;width:16px;height:16px;border-radius:${eyeRadius};background:${col.eye};font-size:${eyeContent?'10px':'0'};display:flex;align-items:center;justify-content:center;">${eyeContent}</div>
+    </div>
+    <div style="width:72px;height:68px;background:${col.body};border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;border:3px solid ${col.border}88;">⚡</div>
+    <div style="display:flex;gap:10px;">
+      <div style="width:20px;height:56px;background:${col.body};border-radius:10px;border:2px solid ${col.border}66;"></div>
+      <div style="width:18px;height:64px;background:${col.body};border-radius:10px;border:2px solid ${col.border}66;"></div>
+    </div>
+  `;
+  document.getElementById('rb-display-name').textContent = rbState.name;
+  document.getElementById('rb-display-power').textContent = power.name + ' — ' + power.desc;
+}
+
+function saveRobot(){
+  if(rbState.saved){toast('Robot already saved!');return;}
+  rbState.saved=true;
+  addPts(50);
+  document.getElementById('rb-saved').classList.add('show');
+  confetti();
+  toast('🤖 Robot saved! +50 pts!');
+}
+
+// ═══════════════════════════════════════
+// LEADERBOARD
+// ═══════════════════════════════════════
+const defaultScores=[
+  {name:'Riya S.',pts:320,avatar:'👧',badge:'AI Master'},
+  {name:'Arjun K.',pts:290,avatar:'👦',badge:'Prompt Pro'},
+  {name:'Zara M.',pts:275,avatar:'👧',badge:'AI Explorer'},
+  {name:'Dev R.',pts:240,avatar:'👦',badge:'Quiz Champ'},
+];
+let leaderboard=[...defaultScores];
+const ranks=['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+
+function renderLB(){
+  const board=document.getElementById('lb-board');
+  const sorted=[...leaderboard].sort((a,b)=>b.pts-a.pts);
+  board.innerHTML='';
+  sorted.slice(0,10).forEach((entry,i)=>{
+    const row=document.createElement('div');
+    row.className='lb-row';
+    row.style.animationDelay=(i*0.08)+'s';
+    row.innerHTML=`<div class="lb-rank">${ranks[i]||i+1}</div><div class="lb-avatar" style="background:rgba(124,58,237,.2);">${entry.avatar}</div><div class="lb-name">${entry.name}</div><div class="lb-badge">${entry.badge}</div><div class="lb-pts">${entry.pts} pts</div>`;
+    board.appendChild(row);
+  });
+}
+
+function submitScore(){
+  const name=document.getElementById('lb-name').value.trim();
+  if(!name){toast('Enter your name first!');return;}
+  const badge=totalPts>=250?'AI Master':totalPts>=150?'AI Explorer':totalPts>=80?'Quiz Champ':'AI Learner';
+  leaderboard.push({name,pts:totalPts,avatar:'⭐',badge});
+  renderLB();
+  document.getElementById('celeb').style.display='block';
+  confetti();
+  toast(`🏆 Welcome to the board, ${name}!`);
+}
+
+// ── INIT
+initAON();
+initPromptBuilder();
+initQuiz();
+initSort();
+initRobotBuilder();
+renderLB();
+</script>
+</body>
+</html>
